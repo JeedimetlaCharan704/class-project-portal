@@ -1,0 +1,10 @@
+{
+  "name": "class-project-portal",
+  "version": "1.0.0",
+  "description": "Class Project & Literature Survey Portal for 25 Students",
+  "main": "api/submissions.js",
+  "scripts": {
+    "start": "vercel dev"
+  },
+  "dependencies": {}
+}

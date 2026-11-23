@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class 3rd Year | Project Abstract & Literature Survey Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-700 via-indigo-800 to-purple-800 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-white/10 backdrop-blur rounded-xl border border-white/20">
+          <i data-lucide="folder-git-2" class="w-6 h-6 text-indigo-200"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">3rd Year Class Project Portal</h1>
+          <p class="text-xs text-indigo-200">Abstracts, Literature Surveys & Documents &bull; Class Hub (25 Members)</p>
+        </div>
+      </div>
+      
+      <!-- Progress counter -->
+      <div class="flex items-center gap-3 bg-white/10 backdrop-blur px-4 py-2 rounded-xl border border-white/20">
+        <div class="text-right">
+          <div class="text-[10px] text-indigo-200 font-semibold uppercase tracking-wider">Submissions</div>
+          <div class="text-sm font-bold text-white"><span id="headerCount">0</span> / 25 Classmates</div>
+        </div>
+        <div class="w-16 bg-white/20 rounded-full h-2 overflow-hidden">
+          <div id="progressBar" class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[73px] z-20">
+    <div class="max-w-6xl mx-auto px-4 flex gap-4">
+      <button id="tabFeedBtn" onclick="switchTab('feed')"
+        class="py-3.5 px-4 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-700 flex items-center gap-2 transition">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span>Class Directory (<span id="tabCount">0</span>)</span>
+      </button>
+      <button id="tabSubmitBtn" onclick="switchTab('submit')"
+        class="py-3.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span>Submit Your Project</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 py-8 w-full flex-1">
+
+    <!-- ==================== TAB 1: CLASS DIRECTORY & FEED ==================== -->
+    <div id="tabFeed" class="space-y-6">
+      
+      <!-- Search & Filter Bar -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-3">
+        <div class="relative w-full md:w-80">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, roll no, or topic..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <select id="domainFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Domains</option>
+            <option value="Artificial Intelligence & ML">AI & ML</option>
+            <option value="Web & Full Stack Development">Web Development</option>
+            <option value="Mobile App Development">Mobile App</option>
+            <option value="Internet of Things (IoT)">IoT</option>
+            <option value="Blockchain & Web3">Blockchain</option>
+            <option value="Cyber Security & Cloud">Cyber Security</option>
+            <option value="Data Science & Big Data">Data Science</option>
+            <option value="Other / Interdisciplinary">Other</option>
+          </select>
+
+          <button onclick="exportToCSV()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="sheet" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+
+          <button onclick="fetchSubmissions()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed Grid -->
+      <div id="submissionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300 p-8">
+        <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="file-question" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">No Submissions Found</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Be the first to post your project abstract and literature survey!</p>
+        <button onclick="switchTab('submit')" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow transition">
+          Post Your Project
+        </button>
+      </div>
+
+    </div>
+
+
+    <!-- ==================== TAB 2: SUBMIT PROJECT FORM ==================== -->
+    <div id="tabSubmit" class="hidden max-w-3xl mx-auto">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+        
+        <div class="mb-6 pb-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Post Your Project Details</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Your submission will be immediately visible to all classmates</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 bg-indigo-50 text-indigo-700 font-semibold rounded-lg border border-indigo-100">
+            No Account Needed
+          </span>
+        </div>
+
+        <form id="projectForm" class="space-y-6">
+
+          <!-- Section: Student Info -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="user" class="w-3.5 h-3.5"></i> Student Details
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Your Full Name <span class="text-rose-500">*</span></label>
+                <input type="text" id="studentName" required placeholder="e.g. Charan Reddy"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Roll Number <span class="text-rose-500">*</span></label>
+                <input type="text" id="rollNo" required placeholder="e.g. 21B91A0501"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Branch & Section</label>
+                <input type="text" id="branch" placeholder="e.g. CSE - A"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Contact No.</label>
+                <input type="tel" id="phone" placeholder="e.g. 9876543210"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Team Members (if group project)</label>
+                <input type="text" id="teamMembers" placeholder="Names & Roll numbers of your teammates"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Project Info -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Project Definition
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Project Title <span class="text-rose-500">*</span></label>
+                <input type="text" id="projectTitle" required placeholder="e.g. Autonomous Plant Disease Detection"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Domain</label>
+                <select id="domain" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Artificial Intelligence & ML">AI & ML</option>
+                  <option value="Web & Full Stack Development">Web Development</option>
+                  <option value="Mobile App Development">Mobile App</option>
+                  <option value="Internet of Things (IoT)">IoT</option>
+                  <option value="Blockchain & Web3">Blockchain</option>
+                  <option value="Cyber Security & Cloud">Cyber Security</option>
+                  <option value="Data Science & Big Data">Data Science</option>
+                  <option value="Other / Interdisciplinary">Other</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">GitHub / Demo / Drive Link (Optional)</label>
+                <input type="url" id="projectLink" placeholder="https://github.com/... or https://drive.google.com/..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Abstract & Survey -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Abstract & Literature Survey
+            </h3>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Project Abstract (Summary & Objectives)</label>
+                <textarea id="abstractText" rows="3" placeholder="Brief summary of the problem statement and proposed solution..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Literature Survey (Existing Work / Citations)</label>
+                <textarea id="literatureSurveyText" rows="3" placeholder="Existing research papers referenced, baseline methods, comparison..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+
+              <!-- Document Upload -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Attach Document (PDF / DOCX / PPT)</label>
+                <div class="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-4 text-center cursor-pointer transition"
+                     onclick="document.getElementById('fileInput').click()">
+                  <i data-lucide="upload-cloud" class="w-8 h-8 text-indigo-500 mx-auto mb-1"></i>
+                  <p id="fileLabel" class="text-xs font-semibold text-slate-700">Click to upload your Abstract document or PPT</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Supports PDF, Word (.docx), PPT (Max 15MB)</p>
+                  <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx" class="hidden" onchange="handleFileSelected(this)">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2">
+            <button type="submit" id="submitBtn"
+              class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Post Project & Document</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Full Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+        <div>
+          <span id="modalDomain" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 mb-1 inline-block"></span>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900"></h3>
+          <p id="modalStudent" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Abstract</h4>
+          <p id="modalAbstract" class="text-slate-700 bg-slate-50 p-3.5 rounded-xl whitespace-pre-wrap leading-relaxed text-xs"></p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Literature Survey</h4>
+          <p id="modalSurvey" class="text-slate-700 bg-slate-50 p-3.5 rounded-xl whitespace-pre-wrap leading-relaxed text-xs"></p>
+        </div>
+
+        <div id="modalFileRow" class="hidden pt-1">
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Attached Document</h4>
+          <a id="modalFileBtn" href="#" target="_blank" download class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold border border-indigo-200 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span id="modalFileName">Download Document</span>
+          </a>
+        </div>
+
+        <div id="modalLinkRow" class="hidden pt-1">
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Project Link</h4>
+          <a id="modalLinkBtn" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold border border-blue-200 transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Open Link</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 pt-3 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm">
+      <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+      <span id="toastMsg">Notification message</span>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    <p>3rd Year Academic Project Hub &bull; Hosted on Vercel &bull; 25 Members Capacity</p>
+  </footer>
+
+  <script>
+    let submissions = [];
+    let selectedFileBase64 = null;
+    let selectedFileName = null;
+
+    function switchTab(tab) {
+      const tabFeed = document.getElementById('tabFeed');
+      const tabSubmit = document.getElementById('tabSubmit');
+      const tabFeedBtn = document.getElementById('tabFeedBtn');
+      const tabSubmitBtn = document.getElementById('tabSubmitBtn');
+
+      if (tab === 'feed') {
+        tabFeed.classList.remove('hidden');
+        tabSubmit.classList.add('hidden');
+        tabFeedBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-700 flex items-center gap-2 transition';
+        tabSubmitBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
+      } else {
+        tabSubmit.classList.remove('hidden');
+        tabFeed.classList.add('hidden');
+        tabSubmitBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-700 flex items-center gap-2 transition';
+        tabFeedBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
+      }
+      lucide.createIcons();
+    }
+
+    function handleFileSelected(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (file.size > 15 * 1024 * 1024) {
+          showToast('File too large! Max 15MB allowed.', true);
+          input.value = '';
+          return;
+        }
+        selectedFileName = file.name;
+        document.getElementById('fileLabel').textContent = 'Selected: ' + file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          selectedFileBase64 = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function fetchSubmissions() {
+      try {
+        const res = await fetch('/api/submissions');
+        const data = await res.json();
+        if (data.success) {
+          submissions = data.submissions || [];
+          updateCounts();
+          renderFeed();
+        }
+      } catch (err) {
+        console.error('Fetch error:', err);
+      }
+    }
+
+    function updateCounts() {
+      const count = submissions.length;
+      document.getElementById('headerCount').textContent = count;
+      document.getElementById('tabCount').textContent = count;
+      const pct = Math.min(100, Math.round((count / 25) * 100));
+      document.getElementById('progressBar').style.width = pct + '%';
+    }
+
+    function renderFeed() {
+      const grid = document.getElementById('submissionsGrid');
+      const empty = document.getElementById('emptyState');
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const domainFilter = document.getElementById('domainFilter').value;
+
+      const filtered = submissions.filter(item => {
+        const matchesDomain = domainFilter === 'ALL' || item.domain === domainFilter;
+        const matchesSearch = 
+          item.studentName.toLowerCase().includes(search) ||
+          item.rollNo.toLowerCase().includes(search) ||
+          item.projectTitle.toLowerCase().includes(search) ||
+          (item.teamMembers && item.teamMembers.toLowerCase().includes(search));
+        return matchesDomain && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((sub, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 font-mono">
+                ${sub.rollNo}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700">
+                ${sub.domain}
+              </span>
+            </div>
+
+            <h3 class="font-bold text-slate-900 text-sm mb-1 line-clamp-2">${sub.projectTitle}</h3>
+            <p class="text-xs text-slate-500 mb-3">${sub.studentName} &bull; ${sub.branch || 'CSE'}</p>
+
+            <div class="bg-slate-50 p-3 rounded-xl mb-3 text-xs text-slate-600 line-clamp-3 leading-relaxed">
+              ${sub.abstractText || '<span class="italic text-slate-400">Check attached document for abstract.</span>'}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              ${sub.fileUrl ? `
+                <a href="${sub.fileUrl}" target="_blank" download class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Document
+                </a>
+              ` : '<span class="text-[11px] text-slate-400">No doc</span>'}
+            </div>
+
+            <button onclick="openModal(${submissions.indexOf(sub)})"
+              class="px-3 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg text-xs font-semibold text-slate-700 transition">
+              View Full
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function openModal(index) {
+      const sub = submissions[index];
+      if (!sub) return;
+
+      document.getElementById('modalDomain').textContent = sub.domain;
+      document.getElementById('modalTitle').textContent = sub.projectTitle;
+      document.getElementById('modalStudent').textContent = `${sub.studentName} (${sub.rollNo}) • ${sub.branch} • Team: ${sub.teamMembers || 'Individual'}`;
+      document.getElementById('modalAbstract').textContent = sub.abstractText || 'No text abstract provided.';
+      document.getElementById('modalSurvey').textContent = sub.literatureSurveyText || 'No text literature survey provided.';
+
+      const fileRow = document.getElementById('modalFileRow');
+      if (sub.fileUrl) {
+        document.getElementById('modalFileBtn').href = sub.fileUrl;
+        document.getElementById('modalFileName').textContent = `Download: ${sub.fileName || 'Attached Document'}`;
+        fileRow.classList.remove('hidden');
+      } else {
+        fileRow.classList.add('hidden');
+      }
+
+      const linkRow = document.getElementById('modalLinkRow');
+      if (sub.projectLink) {
+        document.getElementById('modalLinkBtn').href = sub.projectLink;
+        linkRow.classList.remove('hidden');
+      } else {
+        linkRow.classList.add('hidden');
+      }
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = msg;
+      if (isError) {
+        toastIcon.className = 'w-5 h-5 text-rose-400';
+      } else {
+        toastIcon.className = 'w-5 h-5 text-emerald-400';
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 4000);
+    }
+
+    function exportToCSV() {
+      if (submissions.length === 0) {
+        showToast('No submissions to export!', true);
+        return;
+      }
+      const headers = ['Roll No', 'Name', 'Branch', 'Phone', 'Team Members', 'Title', 'Domain', 'Abstract', 'Survey', 'Document URL', 'Date'];
+      const escape = s => '"' + String(s || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+      const rows = submissions.map(s => [
+        escape(s.rollNo),
+        escape(s.studentName),
+        escape(s.branch),
+        escape(s.phone),
+        escape(s.teamMembers),
+        escape(s.projectTitle),
+        escape(s.domain),
+        escape(s.abstractText),
+        escape(s.literatureSurveyText),
+        escape(s.fileUrl),
+        escape(new Date(s.submittedAt).toLocaleString())
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `class_projects_${Date.now()}.csv`);
+      link.click();
+    }
+
+    // Form submission
+    const form = document.getElementById('projectForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        studentName: document.getElementById('studentName').value,
+        rollNo: document.getElementById('rollNo').value,
+        branch: document.getElementById('branch').value,
+        phone: document.getElementById('phone').value,
+        teamMembers: document.getElementById('teamMembers').value,
+        projectTitle: document.getElementById('projectTitle').value,
+        domain: document.getElementById('domain').value,
+        projectLink: document.getElementById('projectLink').value,
+        abstractText: document.getElementById('abstractText').value,
+        literatureSurveyText: document.getElementById('literatureSurveyText').value,
+        fileData: selectedFileBase64,
+        fileName: selectedFileName
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="animate-spin mr-2">⏳</span> Publishing to Class Portal...`;
+
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showToast('Project posted successfully!');
+          form.reset();
+          selectedFileBase64 = null;
+          selectedFileName = null;
+          document.getElementById('fileLabel').textContent = 'Click to upload your Abstract document or PPT';
+          await fetchSubmissions();
+          switchTab('feed');
+        } else {
+          showToast(data.message || 'Error submitting project.', true);
+        }
+      } catch (err) {
+        showToast('Connection error. Please try again.', true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Post Project & Document</span>`;
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderFeed);
+    document.getElementById('domainFilter').addEventListener('change', renderFeed);
+
+    // Initial load
+    fetchSubmissions();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
