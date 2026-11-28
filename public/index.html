@@ -276,11 +276,17 @@
         </div>
 
         <div id="modalFileRow" class="hidden pt-1">
-          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Attached Document</h4>
-          <a id="modalFileBtn" href="#" target="_blank" download class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold border border-indigo-200 transition">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span id="modalFileName">Download Document</span>
-          </a>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Attached Official Reports</h4>
+          <div class="flex flex-wrap gap-2">
+            <a id="modalFileBtn" href="#" target="_blank" download class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold border border-emerald-200 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span id="modalFileName">Download PDF Report</span>
+            </a>
+            <a id="modalDocxBtn" href="#" target="_blank" download class="hidden inline-flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold border border-blue-200 transition">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span id="modalDocxName">Download DOCX Report</span>
+            </a>
+          </div>
         </div>
 
         <div id="modalLinkRow" class="hidden pt-1">
@@ -422,12 +428,18 @@
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <div>
+            <div class="flex items-center gap-2">
               ${sub.fileUrl ? `
-                <a href="${sub.fileUrl}" target="_blank" download class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700">
-                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Document
+                <a href="${sub.fileUrl}" target="_blank" download class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF Report
                 </a>
-              ` : '<span class="text-[11px] text-slate-400">No doc</span>'}
+              ` : ''}
+              ${sub.docxUrl ? `
+                <a href="${sub.docxUrl}" target="_blank" download class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> DOCX Report
+                </a>
+              ` : ''}
+              ${!sub.fileUrl && !sub.docxUrl ? '<span class="text-[11px] text-slate-400">No doc</span>' : ''}
             </div>
 
             <button onclick="openModal(${submissions.indexOf(sub)})"
@@ -452,10 +464,22 @@
       document.getElementById('modalSurvey').textContent = sub.literatureSurveyText || 'No text literature survey provided.';
 
       const fileRow = document.getElementById('modalFileRow');
-      if (sub.fileUrl) {
-        document.getElementById('modalFileBtn').href = sub.fileUrl;
-        document.getElementById('modalFileName').textContent = `Download: ${sub.fileName || 'Attached Document'}`;
+      if (sub.fileUrl || sub.docxUrl) {
         fileRow.classList.remove('hidden');
+        if (sub.fileUrl) {
+          document.getElementById('modalFileBtn').href = sub.fileUrl;
+          document.getElementById('modalFileName').textContent = `Download: ${sub.fileName || 'PDF Report'}`;
+          document.getElementById('modalFileBtn').classList.remove('hidden');
+        } else {
+          document.getElementById('modalFileBtn').classList.add('hidden');
+        }
+        if (sub.docxUrl) {
+          document.getElementById('modalDocxBtn').href = sub.docxUrl;
+          document.getElementById('modalDocxName').textContent = `Download: ${sub.docxName || 'DOCX Report'}`;
+          document.getElementById('modalDocxBtn').classList.remove('hidden');
+        } else {
+          document.getElementById('modalDocxBtn').classList.add('hidden');
+        }
       } else {
         fileRow.classList.add('hidden');
       }
